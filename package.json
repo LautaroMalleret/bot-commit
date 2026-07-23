@@ -1,0 +1,25 @@
+{
+  "name": "bot-commit",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "bin": {
+    "bot-commit": "bin/index.js"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "LautaroMalleret",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "chalk": "^5.6.2",
+    "commander": "^15.0.0",
+    "conf": "^15.1.0",
+    "inquirer": "^14.0.2",
+    "ora": "^9.4.1",
+    "simple-git": "^3.36.0"
+  }
+}
