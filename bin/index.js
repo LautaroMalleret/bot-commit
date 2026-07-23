@@ -11,6 +11,8 @@ async function main() {
     console.log(chalk.magenta.bold('\n🤖 BOT COMMIT CLI\n'));
 
     // 1. Gestión de API Key
+                deleteApiKey();
+
     let apiKey = getApiKey();
     if (!apiKey) {
         const response = await inquirer.prompt([{
@@ -76,6 +78,10 @@ async function main() {
         console.log(chalk.green('\n🚀 Commit realizado con éxito.\n'));
 
     } catch (error) {
+        if (error.message === 'MODEL_NOT_FOUND') {
+        console.log(chalk.red('❌ El modelo Gemini 1.5 Flash no está disponible en tu región o la API cambió.'));
+        console.log(chalk.yellow('💡 Intentá cambiando el modelo a "gemini-pro" en src/api.js'));
+        }
         if (error.message === 'NOT_A_GIT_REPO') {
             console.log(chalk.red('❌ Error: No estás en una carpeta con Git.'));
         } else if (error.message === 'API_KEY_INVALID') {
