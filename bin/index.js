@@ -11,8 +11,6 @@ async function main() {
     console.log(chalk.magenta.bold('\n🤖 BOT COMMIT CLI\n'));
 
     // 1. Gestión de API Key
-                deleteApiKey();
-
     let apiKey = getApiKey();
     if (!apiKey) {
         const response = await inquirer.prompt([{
@@ -43,17 +41,17 @@ async function main() {
         console.log(chalk.gray('----------------------------------------\n'));
 
         // 4. Menú de decisión
-        const { action } = await inquirer.prompt([{
-            type: 'list',
-            name: 'action',
-            message: '¿Qué quieres hacer?',
-            choices: [
-                { name: '✅ Aceptar y guardar commit', value: 'accept' },
-                { name: '✏️  Editar mensaje', value: 'edit' },
-                { name: '🔄 Regenerar', value: 'retry' },
-                { name: '❌ Cancelar', value: 'cancel' }
-            ]
-        }]);
+const { action } = await inquirer.prompt([{
+    type: 'select', // ANTES ERA 'list'
+    name: 'action',
+    message: '¿Qué quieres hacer?',
+    choices: [
+        { name: '✅ Aceptar y guardar commit', value: 'accept' },
+        { name: '✏️  Editar mensaje', value: 'edit' },
+        { name: '🔄 Regenerar', value: 'retry' },
+        { name: '❌ Cancelar', value: 'cancel' }
+    ]
+}]);
 
         if (action === 'cancel') return console.log(chalk.red('Operación cancelada.'));
 

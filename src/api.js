@@ -2,35 +2,37 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export const generateCommitMessage = async (diff, apiKey) => {
     const genAI = new GoogleGenerativeAI(apiKey);
-    
-    // Probamos con "gemini-1.5-flash". 
-    // Si sigue fallando, podés cambiarlo a "gemini-pro"
-    // const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
-
+    const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
 
     const prompt = `
-    Actúa como un experto en Git. 
-    Analiza este 'git diff' y genera un mensaje de commit siguiendo 'Conventional Commits'.
+    Eres un bot que SOLO genera mensajes de commit.
+    Analiza este diff y responde ÚNICAMENTE con el mensaje de commit, sin introducciones, sin explicaciones y sin bloques de código.
+    Usa el estándar Conventional Commits.
     Idioma: Español.
-    Respuesta: Solo el mensaje, sin formato markdown ni explicaciones.
-    
+
     Diff:
-    ${diff}
-    `;
+    ${diff}`;
 
     try {
         const result = await model.generateContent(prompt);
-        const response = result.response;
-        return response.text().trim().replace(/['"`]/g, ''); 
+        const response = await result.response;
+        let text = response.text().trim();
+
+        // --- LOGICA DE LIMPIEZA EXTRA ---
+        // 1. Quitar bloques de markdown si la IA los pone (```text ... ```)
+        text = text.replace(/```[a-z]*\n([\s\S]*?)\n```/g, '$1');
+        
+        // 2. Si la IA devuelve varias líneas, nos quedamos con la primera 
+        // (así evitamos las "opciones" o explicaciones de abajo)
+        const lines = text.split('\n').filter(line => line.trim() !== '');
+        
+        // Buscamos la línea que parezca un commit (tipo: descripción)
+        const commitLine = lines.find(l => l.includes(':')) || lines[0];
+
+        return commitLine.trim().replace(/['"`]/g, ''); 
+
     } catch (error) {
-        // Si el error es un 404, probamos con el modelo alternativo automáticamente
-        if (error.message.includes('404') || error.message.includes('not found')) {
-            throw new Error('MODEL_NOT_FOUND');
-        }
-        if (error.message.includes('401')) {
-            throw new Error('API_KEY_INVALID');
-        }
+        if (error.message.includes('401')) throw new Error('API_KEY_INVALID');
         throw error;
     }
 };
